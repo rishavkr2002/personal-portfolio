@@ -80,9 +80,8 @@ export function FooterSection({ onNavigate }: FooterSectionProps) {
           </div>
         </div>
 
-        <div className="mt-8 pt-6 border-t border-slate-200/70 dark:border-slate-800/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <div className="mt-7 pt-5 border-t border-slate-200/70 dark:border-slate-800/70 text-center text-xs text-slate-500 dark:text-slate-400">
           <p>&copy; {CURRENT_YEAR} {PROFILE_DATA.name}. All rights reserved.</p>
-          <p className="font-mono">Built with React, TypeScript, Tailwind CSS &amp; Framer Motion</p>
         </div>
       </div>
     </footer>
