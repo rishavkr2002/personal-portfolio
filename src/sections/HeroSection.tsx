@@ -1,15 +1,17 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
+  AlertCircle,
   ArrowDown,
   ArrowRight,
   Download,
   Mail,
   MapPin,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { GitHubIcon, LinkedInIcon } from '../components/BrandIcons';
 import { PROFILE_DATA } from '../data/profile';
 import type { SectionId } from '../types/portfolio';
+import { downloadResumePdf, resolvePublicAssetUrl } from '../utils/resume';
 
 interface HeroSectionProps {
   onNavigate: (id: SectionId) => void;
@@ -18,6 +20,39 @@ interface HeroSectionProps {
 export function HeroSection({ onNavigate }: HeroSectionProps) {
   const prefersReducedMotion = useReducedMotion();
   const [roleIndex, setRoleIndex] = useState(0);
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+  const resumeUrl = resolvePublicAssetUrl(PROFILE_DATA.resumePath);
+
+  const handleResumeDownload = async (event: MouseEvent<HTMLAnchorElement>) => {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+    event.preventDefault();
+    if (isDownloading) {
+      return;
+    }
+    setIsDownloading(true);
+    setDownloadError(null);
+    try {
+      await downloadResumePdf(
+        PROFILE_DATA.resumePath,
+        PROFILE_DATA.resumeDownloadFilename,
+      );
+    } catch {
+      setDownloadError(
+        'Could not download the resume automatically. Please check that the server is running or use the View Resume preview.',
+      );
+    } finally {
+      setIsDownloading(false);
+    }
+  };
 
   useEffect(() => {
     if (prefersReducedMotion) {
@@ -82,12 +117,6 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                 aria-hidden="true"
               />
               <span>{PROFILE_DATA.location}</span>
-              <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
-                ·
-              </span>
-              <span className="font-mono text-blue-600 dark:text-blue-400">
-                MCA &apos;27
-              </span>
             </div>
 
             <p className="text-base sm:text-lg font-medium text-slate-700 dark:text-slate-300">
@@ -144,12 +173,14 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
               </a>
 
               <a
-                href={PROFILE_DATA.resumePath}
+                href={resumeUrl}
                 download={PROFILE_DATA.resumeDownloadFilename}
+                onClick={handleResumeDownload}
+                aria-busy={isDownloading}
                 className="inline-flex items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/85 dark:bg-slate-900/75 px-5 py-3 text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-100 hover:border-blue-500/60 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
               >
                 <Download className="w-4 h-4" aria-hidden="true" />
-                Download Resume
+                {isDownloading ? 'Preparing PDF...' : 'Download Resume'}
               </a>
 
               <a
@@ -164,6 +195,16 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
                 Contact Me
               </a>
             </div>
+
+            {downloadError ? (
+              <p
+                role="alert"
+                className="mt-3 inline-flex items-center gap-2 text-xs sm:text-sm text-rose-600 dark:text-rose-400"
+              >
+                <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{downloadError}</span>
+              </p>
+            ) : null}
 
             <div className="mt-8 flex items-center justify-center lg:justify-start gap-3">
               <a

@@ -1,12 +1,48 @@
-import { Download, Eye, FileText } from 'lucide-react';
+import { AlertCircle, Download, Eye, FileText } from 'lucide-react';
+import { useState, type MouseEvent } from 'react';
 import { Reveal } from '../components/Reveal';
 import { PROFILE_DATA } from '../data/profile';
+import { downloadResumePdf, resolvePublicAssetUrl } from '../utils/resume';
 
 interface ResumeSectionProps {
   onOpenResumeModal: () => void;
 }
 
 export function ResumeSection({ onOpenResumeModal }: ResumeSectionProps) {
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+  const resumeUrl = resolvePublicAssetUrl(PROFILE_DATA.resumePath);
+
+  const handleDownload = async (event: MouseEvent<HTMLAnchorElement>) => {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+    event.preventDefault();
+    if (isDownloading) {
+      return;
+    }
+    setIsDownloading(true);
+    setDownloadError(null);
+    try {
+      await downloadResumePdf(
+        PROFILE_DATA.resumePath,
+        PROFILE_DATA.resumeDownloadFilename,
+      );
+    } catch {
+      setDownloadError(
+        'Could not download the resume automatically. Try opening the preview or reloading the page.',
+      );
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
   return (
     <section
       id="resume"
@@ -33,16 +69,30 @@ export function ResumeSection({ onOpenResumeModal }: ResumeSectionProps) {
                   academic record, web development internships, technical stack,
                   and full-stack projects.
                 </p>
+                {downloadError ? (
+                  <p
+                    role="alert"
+                    className="mt-3 inline-flex items-center gap-2 text-xs sm:text-sm text-rose-300"
+                  >
+                    <AlertCircle
+                      className="w-4 h-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>{downloadError}</span>
+                  </p>
+                ) : null}
               </div>
 
               <div className="flex flex-wrap items-center gap-3 shrink-0">
                 <a
-                  href={PROFILE_DATA.resumePath}
+                  href={resumeUrl}
                   download={PROFILE_DATA.resumeDownloadFilename}
+                  onClick={handleDownload}
+                  aria-busy={isDownloading}
                   className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-500 to-violet-600 px-5 py-3 text-sm sm:text-base font-semibold text-white shadow-lg shadow-blue-600/25 hover:opacity-95 transition-opacity"
                 >
                   <Download className="w-4 h-4" aria-hidden="true" />
-                  Download Resume
+                  {isDownloading ? 'Preparing PDF...' : 'Download Resume'}
                 </a>
 
                 <button
