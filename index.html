@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Rishav Kumar | Full Stack Developer &amp; Software Developer</title>
+    <meta
+      name="description"
+      content="Portfolio of Rishav Kumar, an MCA student at MIT World Peace University, Pune and aspiring Full Stack Developer building React, TypeScript, Node.js, Django, and AI-powered web applications."
+    />
+    <meta
+      name="keywords"
+      content="Rishav Kumar, Full Stack Developer, Software Developer, React Developer, Node.js, Django, Pune, Portfolio, Interview Ace AI, WaitLess"
+    />
+    <meta name="author" content="Rishav Kumar" />
+    <meta name="theme-color" content="#060913" />
+
+    <!-- Update canonical URL after deployment -->
+    <link rel="canonical" href="https://rishav-kumar-portfolio.example.com/" />
+
+    <!-- Icons & Manifest -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Open Graph / Social Preview -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://rishav-kumar-portfolio.example.com/" />
+    <meta property="og:title" content="Rishav Kumar | Full Stack Developer &amp; Software Developer" />
+    <meta
+      property="og:description"
+      content="Explore full-stack projects including Interview Ace AI and WaitLess, technical skills, internships, and education of Rishav Kumar."
+    />
+    <meta property="og:image" content="/assets/images/rishav-kumar-portrait.jpg" />
+    <meta property="og:locale" content="en_IN" />
+
+    <!-- Twitter Preview -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Rishav Kumar | Full Stack Developer &amp; Software Developer" />
+    <meta
+      name="twitter:description"
+      content="MCA student and aspiring Full Stack Developer building modern web applications with React, Node.js, Django, and Gemini AI."
+    />
+    <meta name="twitter:image" content="/assets/images/rishav-kumar-portrait.jpg" />
+
+    <!-- Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Prevent flash of incorrect theme before React mounts -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('rk-portfolio-theme');
+          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+          var root = document.documentElement;
+          root.classList.toggle('dark', theme === 'dark');
+          root.setAttribute('data-theme', theme);
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Rishav Kumar",
+        "jobTitle": "Full Stack Developer",
+        "email": "mailto:rishavkumar1971@gmail.com",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Pune",
+          "addressCountry": "IN"
+        },
+        "alumniOf": [
+          {
+            "@type": "CollegeOrUniversity",
+            "name": "MIT World Peace University, Pune"
+          },
+          {
+            "@type": "CollegeOrUniversity",
+            "name": "Bharati Vidyapeeth Deemed University, IMED, Pune"
+          }
+        ],
+        "sameAs": [
+          "https://github.com/rishavkr2002",
+          "https://www.linkedin.com/in/rishav-kumar-709772280/"
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

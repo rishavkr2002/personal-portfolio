@@ -1,0 +1,16 @@
+{
+  "name": "Rishav Kumar | Full Stack Developer",
+  "short_name": "Rishav Kumar",
+  "description": "Personal developer portfolio of Rishav Kumar — Full Stack Developer & Software Developer based in Pune, India.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#060913",
+  "theme_color": "#060913",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
