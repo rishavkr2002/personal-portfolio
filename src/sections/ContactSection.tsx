@@ -3,7 +3,9 @@ import {
   AlertCircle,
   ArrowUpRight,
   Check,
+  CheckCircle2,
   Copy,
+  Loader2,
   Mail,
   MapPin,
   Phone,
@@ -15,7 +17,8 @@ import { Reveal } from '../components/Reveal';
 import { SectionHeading } from '../components/SectionHeading';
 import { PROFILE_DATA } from '../data/profile';
 import {
-  buildMailtoHref,
+  resolveFormspreeEndpoint,
+  submitToFormspree,
   validateContactForm,
   type ContactFormErrors,
   type ContactFormValues,
@@ -31,9 +34,11 @@ const INITIAL_VALUES: ContactFormValues = {
 export function ContactSection() {
   const prefersReducedMotion = useReducedMotion();
   const [values, setValues] = useState<ContactFormValues>(INITIAL_VALUES);
+  const [honeypot, setHoneypot] = useState('');
   const [errors, setErrors] = useState<ContactFormErrors>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{
-    type: 'info' | 'error';
+    type: 'success' | 'error';
     text: string;
   } | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -65,26 +70,66 @@ export function ContactSection() {
     }
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const validationErrors = validateContactForm(values);
 
+    if (isSubmitting) {
+      return;
+    }
+
+    const validationErrors = validateContactForm(values);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       setStatusMessage({
         type: 'error',
-        text: 'Please correct the highlighted fields before opening your email draft.',
+        text: 'Please correct the highlighted fields before sending your message.',
       });
       return;
     }
 
-    const mailtoHref = buildMailtoHref(PROFILE_DATA.email, values);
-    window.location.href = mailtoHref;
+    // Basic honeypot spam protection: reject automated bot fills without hitting Formspree
+    if (honeypot.trim().length > 0) {
+      setStatusMessage({
+        type: 'error',
+        text: 'Submission blocked by spam protection. Please refresh and try again.',
+      });
+      return;
+    }
 
-    setStatusMessage({
-      type: 'info',
-      text: `Opening your default email client with a pre-filled draft to ${PROFILE_DATA.email}. If no email app opens, use "Copy Email" or the direct email link.`,
-    });
+    const endpoint = resolveFormspreeEndpoint(
+      import.meta.env.VITE_FORMSPREE_ENDPOINT,
+    );
+    if (!endpoint) {
+      setStatusMessage({
+        type: 'error',
+        text: `Contact form service is not configured yet. Set VITE_FORMSPREE_ENDPOINT or reach out directly at ${PROFILE_DATA.email}.`,
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+    setStatusMessage(null);
+
+    try {
+      await submitToFormspree(endpoint, values, honeypot);
+      setValues(INITIAL_VALUES);
+      setErrors({});
+      setStatusMessage({
+        type: 'success',
+        text: 'Thank you! Your message has been sent directly to my inbox. I will get back to you soon.',
+      });
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error && error.message
+          ? error.message
+          : 'Something went wrong while sending your message.';
+      setStatusMessage({
+        type: 'error',
+        text: `Unable to send message: ${errorMessage} You can also reach me at ${PROFILE_DATA.email}.`,
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -117,12 +162,9 @@ export function ContactSection() {
                     <p className="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       Email
                     </p>
-                    <a
-                      href={`mailto:${PROFILE_DATA.email}`}
-                      className="mt-0.5 block text-sm sm:text-base font-medium text-slate-900 dark:text-slate-100 hover:text-blue-600 dark:hover:text-blue-400 break-all"
-                    >
+                    <p className="mt-0.5 text-sm sm:text-base font-medium text-slate-900 dark:text-slate-100 break-all">
                       {PROFILE_DATA.email}
-                    </a>
+                    </p>
                   </div>
                 </div>
                 <button
@@ -228,6 +270,20 @@ export function ContactSection() {
               noValidate
               className="surface-card surface-card-interactive rounded-2xl p-6 sm:p-8 space-y-5"
             >
+              {/* Honeypot field for spam protection */}
+              <div className="sr-only" aria-hidden="true">
+                <label htmlFor="contact-company">Leave this field empty</label>
+                <input
+                  id="contact-company"
+                  name="_gotcha"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(event) => setHoneypot(event.target.value)}
+                />
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                   <label
@@ -240,13 +296,15 @@ export function ContactSection() {
                     id="contact-name"
                     name="name"
                     type="text"
+                    required
                     autoComplete="name"
+                    disabled={isSubmitting}
                     value={values.name}
                     onChange={handleChange}
                     aria-invalid={Boolean(errors.name)}
                     aria-describedby={errors.name ? 'contact-name-error' : undefined}
                     placeholder="Your name"
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/75 px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 focus:outline-none transition-all"
+                    className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/75 px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 focus:outline-none disabled:opacity-60 transition-all"
                   />
                   {errors.name ? (
                     <p
@@ -269,7 +327,9 @@ export function ContactSection() {
                     id="contact-email"
                     name="email"
                     type="email"
+                    required
                     autoComplete="email"
+                    disabled={isSubmitting}
                     value={values.email}
                     onChange={handleChange}
                     aria-invalid={Boolean(errors.email)}
@@ -277,7 +337,7 @@ export function ContactSection() {
                       errors.email ? 'contact-email-error' : undefined
                     }
                     placeholder="you@example.com"
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/75 px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 focus:outline-none transition-all"
+                    className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/75 px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 focus:outline-none disabled:opacity-60 transition-all"
                   />
                   {errors.email ? (
                     <p
@@ -301,6 +361,8 @@ export function ContactSection() {
                   id="contact-subject"
                   name="subject"
                   type="text"
+                  required
+                  disabled={isSubmitting}
                   value={values.subject}
                   onChange={handleChange}
                   aria-invalid={Boolean(errors.subject)}
@@ -308,7 +370,7 @@ export function ContactSection() {
                     errors.subject ? 'contact-subject-error' : undefined
                   }
                   placeholder="Internship / Software Developer Opportunity"
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/75 px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 focus:outline-none transition-all"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/75 px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 focus:outline-none disabled:opacity-60 transition-all"
                 />
                 {errors.subject ? (
                   <p
@@ -331,6 +393,8 @@ export function ContactSection() {
                   id="contact-message"
                   name="message"
                   rows={5}
+                  required
+                  disabled={isSubmitting}
                   value={values.message}
                   onChange={handleChange}
                   aria-invalid={Boolean(errors.message)}
@@ -338,7 +402,7 @@ export function ContactSection() {
                     errors.message ? 'contact-message-error' : undefined
                   }
                   placeholder="Share details about the role, team, or project..."
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/75 px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 focus:outline-none resize-y transition-all"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/75 px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 focus:outline-none disabled:opacity-60 resize-y transition-all"
                 />
                 {errors.message ? (
                   <p
@@ -357,28 +421,49 @@ export function ContactSection() {
                   className={`flex items-start gap-2.5 rounded-xl border p-3.5 text-xs sm:text-sm ${
                     statusMessage.type === 'error'
                       ? 'border-rose-500/35 bg-rose-500/10 text-rose-700 dark:text-rose-300'
-                      : 'border-blue-500/35 bg-blue-500/10 text-blue-700 dark:text-blue-200'
+                      : 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                   }`}
                 >
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  {statusMessage.type === 'error' ? (
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  ) : (
+                    <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  )}
                   <span>{statusMessage.text}</span>
                 </div>
               ) : null}
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Opens your email app with a pre-filled draft to{' '}
+                  Messages are delivered directly to{' '}
                   <span className="font-mono">{PROFILE_DATA.email}</span>.
                 </p>
 
                 <motion.button
                   type="submit"
-                  whileHover={prefersReducedMotion ? undefined : { y: -2 }}
-                  whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
-                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-blue-600/20 hover:opacity-95 transition-opacity cursor-pointer"
+                  disabled={isSubmitting}
+                  aria-busy={isSubmitting}
+                  whileHover={
+                    prefersReducedMotion || isSubmitting ? undefined : { y: -2 }
+                  }
+                  whileTap={
+                    prefersReducedMotion || isSubmitting
+                      ? undefined
+                      : { scale: 0.98 }
+                  }
+                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-blue-600/20 hover:opacity-95 disabled:opacity-65 disabled:cursor-not-allowed transition-all cursor-pointer"
                 >
-                  <Send className="w-4 h-4" aria-hidden="true" />
-                  Compose Email
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                      Sending...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4" aria-hidden="true" />
+                      Send Message
+                    </>
+                  )}
                 </motion.button>
               </div>
             </form>
