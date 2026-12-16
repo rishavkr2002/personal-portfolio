@@ -6,9 +6,10 @@ import {
   Layers,
   X,
 } from 'lucide-react';
-import { GitHubIcon } from './BrandIcons';
 import { useModalBehavior } from '../hooks/useModalBehavior';
 import type { ProjectItem } from '../types/portfolio';
+import { GitHubIcon } from './BrandIcons';
+import { ProjectPreview } from './ProjectPreview';
 
 interface ProjectModalProps {
   project: ProjectItem | null;
@@ -28,7 +29,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-950/75 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-950/80 backdrop-blur-sm"
           onClick={onClose}
         >
           <motion.div
@@ -37,26 +38,41 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             exit={{ opacity: 0, y: 14, scale: 0.98 }}
             transition={{ duration: 0.22 }}
             onClick={(event) => event.stopPropagation()}
-            className="w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0b1120] p-6 sm:p-8 shadow-2xl"
+            className="w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#090f1f] shadow-2xl"
           >
-            <div className="flex items-start justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
-              <div>
-                <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <span
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium border ${
-                      project.statusTone === 'active-development'
-                        ? 'bg-amber-500/10 text-amber-600 dark:text-amber-300 border-amber-500/30'
-                        : 'bg-blue-500/10 text-blue-600 dark:text-blue-300 border-blue-500/30'
-                    }`}
-                  >
-                    {project.statusTone === 'active-development' ? (
-                      <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                    ) : (
-                      <Layers className="w-3.5 h-3.5" aria-hidden="true" />
-                    )}
-                    {project.statusLabel}
-                  </span>
-                </div>
+            <div className="relative">
+              <ProjectPreview
+                kind={project.previewKind}
+                title={project.title}
+                reserveCloseSpace
+              />
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close project details"
+                className="absolute top-3.5 right-3.5 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900/90 text-slate-200 hover:border-blue-500/60 hover:text-white transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="p-6 sm:p-8 space-y-6">
+              <div className="pb-5 border-b border-slate-200 dark:border-slate-800">
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium border mb-3 ${
+                    project.statusTone === 'active-development'
+                      ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30'
+                      : 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30'
+                  }`}
+                >
+                  {project.statusTone === 'active-development' ? (
+                    <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                  ) : (
+                    <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+                  )}
+                  {project.statusLabel}
+                </span>
+
                 <h3
                   id="project-modal-title"
                   className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50"
@@ -68,17 +84,6 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close project details"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-blue-500/50 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer"
-              >
-                <X className="w-5 h-5" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="mt-6 space-y-6">
               <div>
                 <h4 className="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
                   Overview
@@ -175,7 +180,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                     href={project.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:opacity-95 transition-opacity"
+                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-95 transition-opacity"
                   >
                     <GitHubIcon className="w-4 h-4" />
                     View on GitHub

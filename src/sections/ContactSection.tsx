@@ -1,5 +1,7 @@
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   AlertCircle,
+  ArrowUpRight,
   Check,
   Copy,
   Mail,
@@ -27,6 +29,7 @@ const INITIAL_VALUES: ContactFormValues = {
 };
 
 export function ContactSection() {
+  const prefersReducedMotion = useReducedMotion();
   const [values, setValues] = useState<ContactFormValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<ContactFormErrors>({});
   const [statusMessage, setStatusMessage] = useState<{
@@ -101,10 +104,13 @@ export function ContactSection() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <Reveal className="lg:col-span-5 space-y-4">
-            <div className="surface-card rounded-2xl p-6 space-y-5">
-              <div className="flex items-start justify-between gap-3">
+            <div className="surface-card surface-card-interactive rounded-2xl p-6 space-y-4">
+              <motion.div
+                whileHover={prefersReducedMotion ? undefined : { x: 2 }}
+                className="flex items-start justify-between gap-3 rounded-xl border border-slate-200/70 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/60 p-3.5"
+              >
                 <div className="flex items-start gap-3.5 min-w-0">
-                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500/15 to-violet-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/20">
                     <Mail className="w-5 h-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
@@ -123,7 +129,7 @@ export function ContactSection() {
                   type="button"
                   onClick={() => handleCopy(PROFILE_DATA.email, 'email')}
                   aria-label="Copy email address"
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-500 hover:border-blue-500/50 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer"
                 >
                   {copiedKey === 'email' ? (
                     <Check className="w-4 h-4 text-emerald-500" aria-hidden="true" />
@@ -131,11 +137,14 @@ export function ContactSection() {
                     <Copy className="w-4 h-4" aria-hidden="true" />
                   )}
                 </button>
-              </div>
+              </motion.div>
 
-              <div className="flex items-start justify-between gap-3 pt-4 border-t border-slate-200/80 dark:border-slate-800/80">
+              <motion.div
+                whileHover={prefersReducedMotion ? undefined : { x: 2 }}
+                className="flex items-start justify-between gap-3 rounded-xl border border-slate-200/70 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/60 p-3.5"
+              >
                 <div className="flex items-start gap-3.5">
-                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500/15 to-violet-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/20">
                     <Phone className="w-5 h-5" aria-hidden="true" />
                   </span>
                   <div>
@@ -154,7 +163,7 @@ export function ContactSection() {
                   type="button"
                   onClick={() => handleCopy(PROFILE_DATA.phone, 'phone')}
                   aria-label="Copy phone number"
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-500 hover:border-blue-500/50 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer"
                 >
                   {copiedKey === 'phone' ? (
                     <Check className="w-4 h-4 text-emerald-500" aria-hidden="true" />
@@ -162,10 +171,10 @@ export function ContactSection() {
                     <Copy className="w-4 h-4" aria-hidden="true" />
                   )}
                 </button>
-              </div>
+              </motion.div>
 
-              <div className="flex items-start gap-3.5 pt-4 border-t border-slate-200/80 dark:border-slate-800/80">
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
+              <div className="flex items-start gap-3.5 rounded-xl border border-slate-200/70 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/60 p-3.5">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500/15 to-violet-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/20">
                   <MapPin className="w-5 h-5" aria-hidden="true" />
                 </span>
                 <div>
@@ -178,24 +187,36 @@ export function ContactSection() {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-wrap gap-3">
+              <div className="pt-2 grid grid-cols-2 gap-3">
                 <a
                   href={PROFILE_DATA.linkedin.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:border-blue-500/50 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                  className="group inline-flex items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:border-blue-500/50 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                 >
-                  <LinkedInIcon className="w-4 h-4" />
-                  LinkedIn
+                  <span className="inline-flex items-center gap-2">
+                    <LinkedInIcon className="w-4 h-4 text-blue-500" />
+                    LinkedIn
+                  </span>
+                  <ArrowUpRight
+                    className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-500 transition-colors"
+                    aria-hidden="true"
+                  />
                 </a>
                 <a
                   href={PROFILE_DATA.github.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:border-blue-500/50 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                  className="group inline-flex items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:border-blue-500/50 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                 >
-                  <GitHubIcon className="w-4 h-4" />
-                  GitHub
+                  <span className="inline-flex items-center gap-2">
+                    <GitHubIcon className="w-4 h-4" />
+                    GitHub
+                  </span>
+                  <ArrowUpRight
+                    className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-500 transition-colors"
+                    aria-hidden="true"
+                  />
                 </a>
               </div>
             </div>
@@ -205,7 +226,7 @@ export function ContactSection() {
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="surface-card rounded-2xl p-6 sm:p-8 space-y-5"
+              className="surface-card surface-card-interactive rounded-2xl p-6 sm:p-8 space-y-5"
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
@@ -225,7 +246,7 @@ export function ContactSection() {
                     aria-invalid={Boolean(errors.name)}
                     aria-describedby={errors.name ? 'contact-name-error' : undefined}
                     placeholder="Your name"
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/70 px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/75 px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 focus:outline-none transition-all"
                   />
                   {errors.name ? (
                     <p
@@ -256,7 +277,7 @@ export function ContactSection() {
                       errors.email ? 'contact-email-error' : undefined
                     }
                     placeholder="you@example.com"
-                    className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/70 px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/75 px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 focus:outline-none transition-all"
                   />
                   {errors.email ? (
                     <p
@@ -287,7 +308,7 @@ export function ContactSection() {
                     errors.subject ? 'contact-subject-error' : undefined
                   }
                   placeholder="Internship / Software Developer Opportunity"
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/70 px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/75 px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 focus:outline-none transition-all"
                 />
                 {errors.subject ? (
                   <p
@@ -317,7 +338,7 @@ export function ContactSection() {
                     errors.message ? 'contact-message-error' : undefined
                   }
                   placeholder="Share details about the role, team, or project..."
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/70 px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none resize-y"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/75 px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 focus:outline-none resize-y transition-all"
                 />
                 {errors.message ? (
                   <p
@@ -350,13 +371,15 @@ export function ContactSection() {
                   <span className="font-mono">{PROFILE_DATA.email}</span>.
                 </p>
 
-                <button
+                <motion.button
                   type="submit"
-                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-blue-600/20 hover:opacity-95 transition-opacity cursor-pointer"
+                  whileHover={prefersReducedMotion ? undefined : { y: -2 }}
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
+                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-blue-600/20 hover:opacity-95 transition-opacity cursor-pointer"
                 >
                   <Send className="w-4 h-4" aria-hidden="true" />
                   Compose Email
-                </button>
+                </motion.button>
               </div>
             </form>
           </Reveal>

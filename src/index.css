@@ -25,7 +25,7 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
   }
 
   code, pre, .font-mono {
@@ -33,7 +33,7 @@
   }
 
   ::selection {
-    background-color: rgba(59, 130, 246, 0.28);
+    background-color: rgba(59, 130, 246, 0.3);
     color: var(--text-primary);
   }
 
@@ -53,31 +53,53 @@
 
 .dark .bg-grid-pattern {
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+    linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
 }
 
-/* Reusable glass surface */
+/* Reusable premium glass surface */
 .surface-card {
   background-color: var(--bg-glass);
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-card);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
 }
 
-/* Accent text gradient (used sparingly on key display accents) */
+.surface-card-interactive:hover {
+  border-color: rgba(59, 130, 246, 0.36);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Sophisticated animated accent gradient for display highlights */
+@keyframes gradient-shift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
 .text-accent-gradient {
-  background: linear-gradient(125deg, #3b82f6 0%, #6366f1 50%, #8b5cf6 100%);
+  background: linear-gradient(120deg, #38bdf8 0%, #3b82f6 35%, #8b5cf6 70%, #60a5fa 100%);
+  background-size: 200% 200%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  animation: gradient-shift 8s ease infinite;
 }
 
 /* Reduced motion support */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .text-accent-gradient {
+    animation: none;
+    background-position: 0% 50%;
   }
 
   *,

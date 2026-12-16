@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from 'framer-motion';
 import { AlertCircle, Download, Eye, FileText } from 'lucide-react';
 import { useState, type MouseEvent } from 'react';
 import { Reveal } from '../components/Reveal';
@@ -9,6 +10,7 @@ interface ResumeSectionProps {
 }
 
 export function ResumeSection({ onOpenResumeModal }: ResumeSectionProps) {
+  const prefersReducedMotion = useReducedMotion();
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const resumeUrl = resolvePublicAssetUrl(PROFILE_DATA.resumePath);
@@ -51,10 +53,23 @@ export function ResumeSection({ onOpenResumeModal }: ResumeSectionProps) {
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal>
-          <div className="relative overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800 bg-gradient-to-br from-slate-900 via-[#0d162c] to-[#171230] p-8 sm:p-10 text-white shadow-2xl">
+          <div className="relative overflow-hidden rounded-3xl border border-slate-200/90 dark:border-slate-800/90 bg-gradient-to-br from-[#060b19] via-[#0c1631] to-[#171232] p-8 sm:p-11 text-white shadow-2xl">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-grid-pattern opacity-35"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-blue-500/20 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-24 left-1/4 h-64 w-64 rounded-full bg-violet-500/15 blur-3xl"
+            />
+
             <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
               <div className="max-w-2xl">
-                <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/30 bg-blue-500/15 px-3.5 py-1 text-xs font-mono text-blue-200 mb-4">
+                <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/30 bg-blue-500/15 px-3.5 py-1.5 text-xs font-mono text-blue-200 mb-4">
                   <FileText className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Curriculum Vitae · PDF</span>
                 </div>
@@ -83,26 +98,30 @@ export function ResumeSection({ onOpenResumeModal }: ResumeSectionProps) {
                 ) : null}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
-                <a
+              <div className="flex flex-wrap items-center gap-3.5 shrink-0">
+                <motion.a
                   href={resumeUrl}
                   download={PROFILE_DATA.resumeDownloadFilename}
                   onClick={handleDownload}
                   aria-busy={isDownloading}
-                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-500 to-violet-600 px-5 py-3 text-sm sm:text-base font-semibold text-white shadow-lg shadow-blue-600/25 hover:opacity-95 transition-opacity"
+                  whileHover={prefersReducedMotion ? undefined : { y: -2 }}
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
+                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-600 px-5 py-3 text-sm sm:text-base font-semibold text-white shadow-lg shadow-blue-600/30 hover:opacity-95 transition-opacity"
                 >
                   <Download className="w-4 h-4" aria-hidden="true" />
                   {isDownloading ? 'Preparing PDF...' : 'Download Resume'}
-                </a>
+                </motion.a>
 
-                <button
+                <motion.button
                   type="button"
                   onClick={onOpenResumeModal}
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-600/80 bg-slate-900/60 px-5 py-3 text-sm sm:text-base font-semibold text-slate-100 hover:border-blue-400/70 transition-colors cursor-pointer"
+                  whileHover={prefersReducedMotion ? undefined : { y: -2 }}
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-600/80 bg-slate-900/70 px-5 py-3 text-sm sm:text-base font-semibold text-slate-100 hover:border-blue-400/70 hover:bg-slate-900 transition-colors cursor-pointer"
                 >
                   <Eye className="w-4 h-4" aria-hidden="true" />
                   View Resume
-                </button>
+                </motion.button>
               </div>
             </div>
           </div>
