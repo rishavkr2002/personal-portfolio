@@ -15,7 +15,6 @@ export const EDUCATION_ITEMS: readonly EducationItem[] = [
     degree: 'Bachelor of Computer Applications (BCA)',
     institution: 'Bharati Vidyapeeth Deemed University, IMED, Pune',
     period: 'August 2022 – July 2025',
-    scoreLabel: 'CGPA: 8.8/10',
     isPrimary: true,
     focusSummary:
       'Undergraduate foundation in programming languages (Java, Python, C, SQL), data structures, database management, and web technologies.',
@@ -25,7 +24,6 @@ export const EDUCATION_ITEMS: readonly EducationItem[] = [
     degree: 'Higher Secondary Certificate (Class XII)',
     institution: 'DAV Public School, Deoghar',
     period: '2020 – 2022',
-    scoreLabel: '66%',
     isPrimary: false,
   },
   {
@@ -33,7 +31,6 @@ export const EDUCATION_ITEMS: readonly EducationItem[] = [
     degree: 'Secondary School Certificate (Class X)',
     institution: 'DAV Public School, Deoghar',
     period: '2019 – 2020',
-    scoreLabel: '65%',
     isPrimary: false,
   },
 ];

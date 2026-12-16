@@ -38,7 +38,7 @@ export function EducationSection({
               <motion.article
                 whileHover={prefersReducedMotion ? undefined : { y: -3 }}
                 transition={{ duration: 0.2 }}
-                className="surface-card surface-card-interactive relative h-full overflow-hidden rounded-2xl p-6 sm:p-7"
+                className="surface-card surface-card-interactive relative h-full overflow-hidden rounded-2xl p-6 sm:p-7 flex flex-col"
               >
                 <div
                   aria-hidden="true"
@@ -63,15 +63,9 @@ export function EducationSection({
                 </p>
 
                 {edu.focusSummary ? (
-                  <p className="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <p className="mt-3.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                     {edu.focusSummary}
                   </p>
-                ) : null}
-
-                {edu.scoreLabel ? (
-                  <div className="mt-5 inline-flex items-center rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-mono font-semibold text-emerald-700 dark:text-emerald-300">
-                    {edu.scoreLabel}
-                  </div>
                 ) : null}
               </motion.article>
             </Reveal>
@@ -82,28 +76,21 @@ export function EducationSection({
         <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
           {schooling.map((edu, index) => (
             <Reveal key={edu.id} delay={0.12 + index * 0.06}>
-              <article className="surface-card surface-card-interactive rounded-2xl p-5 flex items-start justify-between gap-4">
-                <div className="flex items-start gap-3.5">
-                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/70">
-                    <School className="w-4 h-4" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100">
-                      {edu.degree}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
-                      {edu.institution}
-                    </p>
-                    <p className="text-xs font-mono text-slate-500 dark:text-slate-400 mt-1">
-                      {edu.period}
-                    </p>
-                  </div>
+              <article className="surface-card surface-card-interactive h-full rounded-2xl p-5 sm:p-6 flex items-start gap-4">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/70">
+                  <School className="w-4 h-4" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100 leading-snug">
+                    {edu.degree}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+                    {edu.institution}
+                  </p>
+                  <p className="text-xs font-mono text-slate-500 dark:text-slate-400 mt-1.5">
+                    {edu.period}
+                  </p>
                 </div>
-                {edu.scoreLabel ? (
-                  <span className="shrink-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1 text-xs font-mono font-semibold text-slate-700 dark:text-slate-200">
-                    {edu.scoreLabel}
-                  </span>
-                ) : null}
               </article>
             </Reveal>
           ))}
